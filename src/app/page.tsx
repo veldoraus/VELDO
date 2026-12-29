@@ -1,8 +1,11 @@
-import { supabase } from '@/lib/supabase'
+import { connection } from 'next/server';
+import { supabase } from '@/lib/supabase';
 
-export const revalidate = 0;
+export const instant = false;
 
 export default async function Home() {
+  await connection();
+
   const { data: products, error } = await supabase
     .from('products')
     .select('*')
