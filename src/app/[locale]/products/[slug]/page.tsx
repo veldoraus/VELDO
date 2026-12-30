@@ -18,25 +18,15 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
 
   const product = await getProductBySlug(slug);
-  const slugEn = product?.slug_en ?? slug;
-  const slugFr = product?.slug_fr ?? slug;
-
   const title = product
     ? (locale === "fr" ? product.name_fr : product.name_en)
     : (locale === "fr" ? "Produit VELDO" : "VELDO Product");
 
-  const description = product
-    ? (locale === "fr"
-        ? (product.seo_description_fr ?? product.description_fr ?? undefined)
-        : (product.seo_description_en ?? product.description_en ?? undefined))
-    : undefined;
-
-  const enUrl = `${SITE_URL}/en/products/${slugEn}`;
-  const frUrl = `${SITE_URL}/fr/products/${slugFr}`;
+  const enUrl = `${SITE_URL}/en/products/${slug}`;
+  const frUrl = `${SITE_URL}/fr/products/${slug}`;
 
   return {
     title,
-    description,
     alternates: {
       canonical: locale === "fr" ? frUrl : enUrl,
       languages: {
