@@ -7,7 +7,7 @@ import { messages } from '@/i18n/messages';
 import { getProductBySlug } from '@/lib/supabase/queries';
 import { formatPrice } from '@/lib/format-price';
 
-const SITE_URL = 'https://veldo.ca';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://veldo-seven.vercel.app";
 
 export async function generateMetadata({
   params,
@@ -17,15 +17,34 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
 
+  const product = await getProductBySlug(slug);
+  const slugEn = product?.slug_en ?? slug;
+  const slugFr = product?.slug_fr ?? slug;
+
+  const title = product
+    ? (locale === "fr" ? product.name_fr : product.name_en)
+    : (locale === "fr" ? "Produit VELDO" : "VELDO Product");
+
+  const description = product
+    ? (locale === "fr"
+        ? (product.seo_description_fr ?? product.description_fr ?? undefined)
+        : (product.seo_description_en ?? product.description_en ?? undefined))
+    : undefined;
+
+  const enUrl = `${SITE_URL}/en/products/${slugEn}`;
+  const frUrl = `${SITE_URL}/fr/products/${slugFr}`;
+
   return {
-    title: locale === 'fr' ? 'Produit VELDO' : 'VELDO Product',
+    title,
+    description,
     alternates: {
-      canonical: `${SITE_URL}/${locale}/products/${slug}`,
+      canonical: locale === "fr" ? frUrl : enUrl,
       languages: {
-        en: `${SITE_URL}/en/products/${slug}`,
-        fr: `${SITE_URL}/fr/products/${slug}`,
-        'en-CA': `${SITE_URL}/en/products/${slug}`,
-        'fr-CA': `${SITE_URL}/fr/products/${slug}`,
+        en: enUrl,
+        fr: frUrl,
+        "en-CA": enUrl,
+        "fr-CA": frUrl,
+        "x-default": enUrl,
       },
     },
   };
